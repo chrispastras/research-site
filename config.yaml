@@ -1,0 +1,61 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Auditory stim-and-record configuration
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Experiment identity ───────────────────────────────────────────────────────
+subject_id: "subj01"
+session:    "ses01"
+output_dir: "./data"
+
+# ── External soundcard ────────────────────────────────────────────────────────
+# Set audio_device to the device index shown by --list-audio, or a substring
+# of the device name (e.g. "MOTU", "RME", "UltraLite").
+audio_device:      0          # or e.g. "MOTU"
+audio_sample_rate: 192000     # Hz – must be supported by your soundcard
+audio_channels:    1          # 1 = mono output; 2 = stereo (same signal both ch)
+
+# Calibration: dB SPL produced by a full-scale (±1.0) digital signal.
+# Measure once with a sound level meter and update this value.
+calibration_db: 94.0
+
+# ── NI USB DAQ ────────────────────────────────────────────────────────────────
+# Run `python -m auditory_stim_record.stim_record --list-daq` to find your device name.
+daq_device:       "Dev1"
+daq_ai_channels:  ["ai0", "ai1"]   # ai0 = neural, ai1 = audio loopback monitor (optional)
+daq_sample_rate:  30000             # Hz
+daq_terminal_config: "DIFF"        # RSE | NRSE | DIFF
+daq_voltage_range: [-10.0, 10.0]  # V
+
+# TTL sync output (digital output line that pulses at stimulus onset).
+# Set to "" to disable.
+daq_do_channel:  "port0/line0"
+ttl_duration_ms: 10.0              # ms
+
+# ── Default stimulus ───────────────────────────────────────────────────────────
+stim_type:      "tone"   # tone | noise | chirp | silence
+stim_frequency: 4000.0   # Hz  (tone carrier; noise low-cut; chirp start)
+stim_level:     70.0     # dB SPL
+stim_duration:  0.050    # s (on-time, excluding ramps)
+stim_rise_fall: 0.005    # s (cosine-squared onset/offset ramp)
+pre_stim:       0.100    # s (silence before stimulus onset)
+post_stim:      0.200    # s (silence after stimulus offset)
+
+# ── Sweep ─────────────────────────────────────────────────────────────────────
+# sweep_type: frequency → sweeps over sweep_frequencies at fixed stim_level
+#             level     → sweeps over sweep_levels    at fixed stim_frequency
+#             none      → n_repeats presentations of the default stimulus
+sweep_type: "frequency"
+
+sweep_frequencies: [1000, 2000, 4000, 8000, 16000, 32000]  # Hz
+sweep_levels:      [20, 40, 60, 80]                         # dB SPL
+
+n_repeats:  10      # repetitions per condition
+randomize:  true    # randomise trial order
+
+# ── Inter-trial interval ──────────────────────────────────────────────────────
+iti_mean:   0.5    # s
+iti_jitter: 0.1    # s  (uniform ± iti_jitter around iti_mean)
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+dry_run:   false   # true → simulate without touching hardware (useful for testing)
+log_level: "INFO"  # DEBUG | INFO | WARNING | ERROR
